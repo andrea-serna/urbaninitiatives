@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FY26 Continuum Coach Experience Survey — Urban Initiatives</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --ui-green: #2e7d32;
+    --ui-green-light: #4caf50;
+    --ui-green-pale: #e8f5e9;
+    --ui-orange: #f57c00;
+    --ui-yellow: #fbc02d;
+    --ui-red: #c62828;
+    --ui-blue: #1565c0;
+    --ui-gray: #546e7a;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --border: #e0e0e0;
+    --text: #212121;
+    --text-light: #616161;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+
+  header {
+    background: var(--ui-green);
+    color: white;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: 0.3px; }
+  header p { font-size: 0.85rem; opacity: 0.85; margin-top: 2px; }
+  .badge { background: rgba(255,255,255,0.2); border-radius: 20px; padding: 4px 12px; font-size: 0.78rem; font-weight: 600; }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+
+  /* KPI row */
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .kpi-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 18px 20px;
+    border-left: 4px solid var(--ui-green);
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  }
+  .kpi-card.orange { border-left-color: var(--ui-orange); }
+  .kpi-card.red { border-left-color: var(--ui-red); }
+  .kpi-card.blue { border-left-color: var(--ui-blue); }
+  .kpi-label { font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-light); margin-bottom: 6px; }
+  .kpi-value { font-size: 2.2rem; font-weight: 800; line-height: 1; }
+  .kpi-value.green { color: var(--ui-green); }
+  .kpi-value.orange { color: var(--ui-orange); }
+  .kpi-value.red { color: var(--ui-red); }
+  .kpi-value.blue { color: var(--ui-blue); }
+  .kpi-sub { font-size: 0.75rem; color: var(--text-light); margin-top: 4px; }
+
+  /* Grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } .grid-3 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 20px 22px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  }
+  .card h2 { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-bottom: 16px; border-bottom: 2px solid var(--ui-green-pale); padding-bottom: 8px; }
+  .card h2 .sub { font-weight: 400; color: var(--text-light); font-size: 0.8rem; }
+
+  /* NPS gauge */
+  .nps-container { display: flex; flex-direction: column; align-items: center; }
+  .nps-score-big { font-size: 4rem; font-weight: 900; color: var(--ui-green); line-height: 1; margin: 8px 0 4px; }
+  .nps-label { font-size: 0.8rem; color: var(--text-light); }
+  .nps-bar {
+    width: 100%; height: 28px; border-radius: 14px;
+    background: linear-gradient(to right, #c62828 0%, #e53935 15%, #fb8c00 30%, #fdd835 45%, #66bb6a 60%, #2e7d32 100%);
+    margin: 16px 0 6px; position: relative;
+  }
+  .nps-indicator {
+    position: absolute;
+    top: -6px;
+    width: 16px; height: 40px;
+    background: white;
+    border: 3px solid #333;
+    border-radius: 4px;
+    transform: translateX(-50%);
+  }
+  .nps-bar-labels { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-light); }
+
+  /* Segment pills */
+  .segment-pills { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
+  .pill {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 10px 18px; border-radius: 24px; font-weight: 700;
+    min-width: 100px;
+  }
+  .pill .pct { font-size: 1.5rem; }
+  .pill .plabel { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+  .pill .pcount { font-size: 0.72rem; opacity: 0.8; }
+  .pill.promoter { background: #e8f5e9; color: #2e7d32; }
+  .pill.passive { background: #fff8e1; color: #f57c00; }
+  .pill.detractor { background: #ffebee; color: #c62828; }
+
+  /* Score bars */
+  .score-item { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .score-label { flex: 0 0 220px; font-size: 0.78rem; color: var(--text); line-height: 1.3; }
+  .score-bar-wrap { flex: 1; height: 18px; background: #f0f0f0; border-radius: 9px; overflow: hidden; }
+  .score-bar-fill { height: 100%; border-radius: 9px; background: var(--ui-green); transition: width 0.6s ease; }
+  .score-bar-fill.light { background: #81c784; }
+  .score-bar-fill.pm { background: var(--ui-blue); }
+  .score-num { font-size: 0.82rem; font-weight: 700; color: var(--text); min-width: 36px; text-align: right; }
+
+  /* Theme cards */
+  .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 700px) { .theme-grid { grid-template-columns: 1fr; } }
+  .theme-item {
+    border-left: 4px solid var(--ui-green);
+    background: var(--ui-green-pale);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+  }
+  .theme-item.orange { border-left-color: var(--ui-orange); background: #fff3e0; }
+  .theme-item.blue { border-left-color: var(--ui-blue); background: #e3f2fd; }
+  .theme-item.red { border-left-color: var(--ui-red); background: #ffebee; }
+  .theme-title { font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+  .theme-desc { font-size: 0.74rem; color: var(--text-light); line-height: 1.45; }
+  .theme-badge { display: inline-block; background: rgba(0,0,0,.08); border-radius: 10px; padding: 1px 7px; font-size: 0.67rem; font-weight: 600; margin-top: 5px; }
+
+  /* Quotes */
+  .quote-list { display: flex; flex-direction: column; gap: 10px; }
+  .quote-item {
+    background: #fafafa;
+    border-left: 3px solid var(--ui-green-light);
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.8rem;
+    color: var(--text);
+    line-height: 1.5;
+    font-style: italic;
+  }
+  .quote-item .attr { font-size: 0.7rem; color: var(--text-light); margin-top: 4px; font-style: normal; }
+
+  /* Tab system */
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab-btn {
+    background: var(--ui-green-pale);
+    border: none; cursor: pointer;
+    padding: 7px 14px; border-radius: 20px;
+    font-size: 0.78rem; font-weight: 600; color: var(--ui-green);
+    transition: all 0.2s;
+  }
+  .tab-btn.active { background: var(--ui-green); color: white; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Section header */
+  .section-header { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-light); margin-bottom: 8px; }
+
+  /* Pre/Post comparison bars */
+  .prepost-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+  .prepost-label { flex: 0 0 200px; font-size: 0.77rem; color: var(--text); line-height: 1.3; padding-top: 2px; }
+  .prepost-bars { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .prepost-row { display: flex; align-items: center; gap: 6px; }
+  .prepost-period { font-size: 0.68rem; font-weight: 600; width: 26px; color: var(--text-light); }
+  .prepost-bar-wrap { flex: 1; height: 14px; background: #f0f0f0; border-radius: 7px; overflow: hidden; }
+  .prepost-bar-fill { height: 100%; border-radius: 7px; transition: width 0.6s ease; }
+  .prepost-bar-fill.dec { background: #90A4AE; }
+  .prepost-bar-fill.jun { background: var(--ui-green); }
+  .prepost-bar-fill.jun.down { background: #EF9A9A; }
+  .prepost-num { font-size: 0.78rem; font-weight: 700; min-width: 32px; text-align: right; }
+  .prepost-delta { font-size: 0.72rem; font-weight: 700; min-width: 38px; text-align: right; padding: 1px 5px; border-radius: 8px; align-self: center; margin-left: 2px; }
+  .prepost-delta.up { color: #2e7d32; background: #e8f5e9; }
+  .prepost-delta.down { color: #c62828; background: #ffebee; }
+  .prepost-delta.flat { color: #546e7a; background: #f5f5f5; }
+  .prepost-legend { display: flex; gap: 16px; margin-bottom: 14px; font-size: 0.73rem; }
+  .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+  .legend-dot.dec { background: #90A4AE; }
+  .legend-dot.jun { background: var(--ui-green); }
+
+  /* PM visits */
+  .visits-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .visits-label { font-size: 0.8rem; flex: 0 0 100px; }
+  .visits-count { font-size: 0.78rem; color: var(--text-light); }
+
+  footer {
+    text-align: center;
+    padding: 16px;
+    font-size: 0.72rem;
+    color: var(--text-light);
+    border-top: 1px solid var(--border);
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>FY26 Continuum Coach Experience Survey</h1>
+    <p>Urban Initiatives · End-of-Season Analysis</p>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <span class="badge">n = 70 coaches</span>
+    <span class="badge">June 2026</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- KPI Row -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">Overall NPS (Combined)</div>
+      <div class="kpi-value green">+86</div>
+      <div class="kpi-sub">n=70 · World-class (>70)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">December NPS (Pretest)</div>
+      <div class="kpi-value green">+91</div>
+      <div class="kpi-sub">n=35 · 91.4% Promoters</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">June NPS (Posttest)</div>
+      <div class="kpi-value orange">+80</div>
+      <div class="kpi-sub">n=35 · 82.9% Promoters</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">NPS Change</div>
+      <div class="kpi-value red">−11</div>
+      <div class="kpi-sub">Still world-class</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Avg. Coach Experience</div>
+      <div class="kpi-value blue">6.5<span style="font-size:1.2rem;font-weight:400">/7</span></div>
+      <div class="kpi-sub">Combined across 7 items</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Avg. Program Manager</div>
+      <div class="kpi-value blue">6.6<span style="font-size:1.2rem;font-weight:400">/7</span></div>
+      <div class="kpi-sub">Combined across 6 items</div>
+    </div>
+  </div>
+
+  <!-- NPS Pre/Post -->
+  <div class="grid-2">
+
+    <div class="card">
+      <h2>NPS Pre/Post Comparison <span class="sub">— December vs. June (n=35 each)</span></h2>
+      <div style="display:flex;gap:16px;margin-bottom:18px;justify-content:center;">
+        <div style="text-align:center;padding:14px 24px;background:#e8f5e9;border-radius:10px;">
+          <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#546e7a;margin-bottom:4px;">December (Pre)</div>
+          <div style="font-size:2.8rem;font-weight:900;color:#2e7d32;line-height:1">+91</div>
+          <div style="font-size:0.72rem;color:#546e7a;margin-top:4px;">91.4% Promoters · 0% Detractors</div>
+        </div>
+        <div style="display:flex;align-items:center;font-size:1.5rem;color:#ccc;">→</div>
+        <div style="text-align:center;padding:14px 24px;background:#fff3e0;border-radius:10px;">
+          <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#546e7a;margin-bottom:4px;">June (Post)</div>
+          <div style="font-size:2.8rem;font-weight:900;color:#f57c00;line-height:1">+80</div>
+          <div style="font-size:0.72rem;color:#546e7a;margin-top:4px;">82.9% Promoters · 2.9% Detractors</div>
+        </div>
+      </div>
+      <canvas id="npsPrePostChart" height="180"></canvas>
+    </div>
+
+    <div class="card">
+      <h2>NPS Score Distribution <span class="sub">— All 70 Responses</span></h2>
+      <canvas id="npsChart" height="220"></canvas>
+    </div>
+
+  </div>
+
+  <!-- Pre/Post Likert Comparison -->
+  <div class="card" style="margin-bottom:20px;">
+    <h2>Pre/Post Survey Comparison <span class="sub">— December (pretest) vs. June (posttest) · Mean out of 7</span></h2>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('coach')">Coach Experience</button>
+      <button class="tab-btn" onclick="showTab('student')">Student Impact</button>
+      <button class="tab-btn" onclick="showTab('pm')">Program Manager</button>
+    </div>
+
+    <div class="prepost-legend">
+      <span><span class="legend-dot dec"></span>December (Pre, n=35)</span>
+      <span><span class="legend-dot jun"></span>June (Post, n=35)</span>
+    </div>
+
+    <div id="tab-coach" class="tab-panel active">
+
+      <div class="prepost-item">
+        <div class="prepost-label">I felt prepared to lead my program.</div>
+        <div class="prepost-bars">
+          <div class="prepost-row"><span class="prepost-period">Dec</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill dec" style="width:94.7%"></div></div><span class="prepost-num" style="color:#546e7a">6.63</span></div>
+          <div class="prepost-row"><span class="prepost-period">Jun</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill jun down" style="width:92.7%"></div></div><span class="prepost-num">6.49</span></div>
+        </div>
+        <span class="prepost-delta down">−0.14</span>
+      </div>
+
+      <div class="prepost-item">
+        <div class="prepost-label">I had the support I needed from Urban Initiatives.</div>
+        <div class="prepost-bars">
+          <div class="prepost-row"><span class="prepost-period">Dec</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill dec" style="width:92.3%"></div></div><span class="prepost-num" style="color:#546e7a">6.46</span></div>
+          <div class="prepost-row"><span class="prepost-period">Jun</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill jun" style="width:94.7%"></div></div><span class="prepost-num">6.63</span></div>
+        </div>
+        <span class="prepost-delta up">+0.17</span>
+      </div>
+
+      <div class="prepost-item">
+        <div class="prepost-label">I had access to resources and materials I needed.</div>
+        <div class="prepost-bars">
+          <div class="prepost-row"><span class="prepost-period">Dec</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill dec" style="width:93.4%"></div></div><span class="prepost-num" style="color:#546e7a">6.54</span></div>
+          <div class="prepost-row"><span class="prepost-period">Jun</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill jun" style="width:95.6%"></div></div><span class="prepost-num">6.69</span></div>
+        </div>
+        <span class="prepost-delta up">+0.14</span>
+      </div>
+
+      <div class="prepost-item">
+        <div class="prepost-label">I had opportunities to build new skills.</div>
+        <div class="prepost-bars">
+          <div class="prepost-row"><span class="prepost-period">Dec</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill dec" style="width:95.9%"></div></div><span class="prepost-num" style="color:#546e7a">6.71</span></div>
+          <div class="prepost-row"><span class="prepost-period">Jun</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill jun down" style="width:92.7%"></div></div><span class="prepost-num">6.49</span></div>
+        </div>
+        <span class="prepost-delta down">−0.23</span>
+      </div>
+
+      <div class="prepost-item">
+        <div class="prepost-label">UI Coach Behaviors helped me implement the program.</div>
+        <div class="prepost-bars">
+          <div class="prepost-row"><span class="prepost-period">Dec</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill dec" style="width:93.4%"></div></div><span class="prepost-num" style="color:#546e7a">6.54</span></div>
+          <div class="prepost-row"><span class="prepost-period">Jun</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill jun down" style="width:92.3%"></div></div><span class="prepost-num">6.46</span></div>
+        </div>
+        <span class="prepost-delta down">−0.09</span>
+      </div>
+
+      <div class="prepost-item">
+        <div class="prepost-label">The school environment supports the program's success.</div>
+        <div class="prepost-bars">
+          <div class="prepost-row"><span class="prepost-period">Dec</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill dec" style="width:96.7%"></div></div><span class="prepost-num" style="color:#546e7a">6.77</span></div>
+          <div class="prepost-row"><span class="prepost-period">Jun</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill jun down" style="width:85.7%"></div></div><span class="prepost-num">6.00</span></div>
+        </div>
+        <span class="prepost-delta down" style="font-size:0.78rem;">−0.77</span>
+      </div>
+
+      <div class="prepost-item">
+        <div class="prepost-label">I plan to continue coaching in this program.</div>
+        <div class="prepost-bars">
+          <div class="prepost-row"><span class="prepost-period">Dec</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill dec" style="width:96.3%"></div></div><span class="prepost-num" style="color:#546e7a">6.74</span></div>
+          <div class="prepost-row"><span class="prepost-period">Jun</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill jun down" style="width:90.1%"></div></div><span class="prepost-num">6.31</span></div>
+        </div>
+        <span class="prepost-delta down">−0.43</span>
+      </div>
+
+    </div>
+
+    <div id="tab-student" class="tab-panel">
+
+      <div class="prepost-item">
+        <div class="prepost-label">Most students were engaged during the program.</div>
+        <div class="prepost-bars">
+          <div class="prepost-row"><span class="prepost-period">Dec</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill dec" style="width:93.4%"></div></div><span class="prepost-num" style="color:#546e7a">6.54</span></div>
+          <div class="prepost-row"><span class="prepost-period">Jun</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill jun down" style="width:90.1%"></div></div><span class="prepost-num">6.31</span></div>
+        </div>
+        <span class="prepost-delta down">−0.23</span>
+      </div>
+
+      <div class="prepost-item">
+        <div class="prepost-label">Most students developed social-emotional skills.</div>
+        <div class="prepost-bars">
+          <div class="prepost-row"><span class="prepost-period">Dec</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill dec" style="width:92.3%"></div></div><span class="prepost-num" style="color:#546e7a">6.46</span></div>
+          <div class="prepost-row"><span class="prepost-period">Jun</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill jun down" style="width:88.6%"></div></div><span class="prepost-num">6.20</span></div>
+        </div>
+        <span class="prepost-delta down">−0.26</span>
+      </div>
+
+      <div class="prepost-item">
+        <div class="prepost-label">I feel proud of what I accomplished with my students.</div>
+        <div class="prepost-bars">
+          <div class="prepost-row"><span class="prepost-period">Dec</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill dec" style="width:97.1%"></div></div><span class="prepost-num" style="color:#546e7a">6.80</span></div>
+          <div class="prepost-row"><span class="prepost-period">Jun</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill jun down" style="width:93.9%"></div></div><span class="prepost-num">6.57</span></div>
+        </div>
+        <span class="prepost-delta down">−0.23</span>
+      </div>
+
+    </div>
+
+    <div id="tab-pm" class="tab-panel">
+
+      <div class="prepost-item">
+        <div class="prepost-label">I feel connected to my Program Manager.</div>
+        <div class="prepost-bars">
+          <div class="prepost-row"><span class="prepost-period">Dec</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill dec" style="width:91.9%"></div></div><span class="prepost-num" style="color:#546e7a">6.43</span></div>
+          <div class="prepost-row"><span class="prepost-period">Jun</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill jun" style="width:91.9%"></div></div><span class="prepost-num">6.43</span></div>
+        </div>
+        <span class="prepost-delta flat">0.00</span>
+      </div>
+
+      <div class="prepost-item">
+        <div class="prepost-label">I received regular communication about program plans.</div>
+        <div class="prepost-bars">
+          <div class="prepost-row"><span class="prepost-period">Dec</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill dec" style="width:94.7%"></div></div><span class="prepost-num" style="color:#546e7a">6.63</span></div>
+          <div class="prepost-row"><span class="prepost-period">Jun</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill jun down" style="width:91.4%"></div></div><span class="prepost-num">6.40</span></div>
+        </div>
+        <span class="prepost-delta down">−0.23</span>
+      </div>
+
+      <div class="prepost-item">
+        <div class="prepost-label">PM demonstrates UI values (Teamwork, Inclusion, Fun…).</div>
+        <div class="prepost-bars">
+          <div class="prepost-row"><span class="prepost-period">Dec</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill dec" style="width:97.6%"></div></div><span class="prepost-num" style="color:#546e7a">6.83</span></div>
+          <div class="prepost-row"><span class="prepost-period">Jun</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill jun down" style="width:95.9%"></div></div><span class="prepost-num">6.71</span></div>
+        </div>
+        <span class="prepost-delta down">−0.11</span>
+      </div>
+
+      <div class="prepost-item">
+        <div class="prepost-label">The Program Manager communicates effectively.</div>
+        <div class="prepost-bars">
+          <div class="prepost-row"><span class="prepost-period">Dec</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill dec" style="width:96.3%"></div></div><span class="prepost-num" style="color:#546e7a">6.74</span></div>
+          <div class="prepost-row"><span class="prepost-period">Jun</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill jun down" style="width:95.1%"></div></div><span class="prepost-num">6.66</span></div>
+        </div>
+        <span class="prepost-delta down">−0.09</span>
+      </div>
+
+      <div class="prepost-item">
+        <div class="prepost-label">The Program Manager solves problems effectively.</div>
+        <div class="prepost-bars">
+          <div class="prepost-row"><span class="prepost-period">Dec</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill dec" style="width:97.6%"></div></div><span class="prepost-num" style="color:#546e7a">6.83</span></div>
+          <div class="prepost-row"><span class="prepost-period">Jun</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill jun down" style="width:95.1%"></div></div><span class="prepost-num">6.66</span></div>
+        </div>
+        <span class="prepost-delta down">−0.17</span>
+      </div>
+
+      <div class="prepost-item">
+        <div class="prepost-label">PM is organized and manages change well.</div>
+        <div class="prepost-bars">
+          <div class="prepost-row"><span class="prepost-period">Dec</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill dec" style="width:95.6%"></div></div><span class="prepost-num" style="color:#546e7a">6.69</span></div>
+          <div class="prepost-row"><span class="prepost-period">Jun</span><div class="prepost-bar-wrap"><div class="prepost-bar-fill jun down" style="width:94.3%"></div></div><span class="prepost-num">6.60</span></div>
+        </div>
+        <span class="prepost-delta down">−0.09</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Section averages radar -->
+  <div class="grid-2" style="margin-bottom:20px;">
+    <div class="card">
+      <h2>Section Averages: Pre vs. Post <span class="sub">— out of 7</span></h2>
+      <canvas id="radarChart" height="240"></canvas>
+    </div>
+    <div class="card">
+      <h2>Respondent Breakdown</h2>
+      <canvas id="breakdownChart" height="120"></canvas>
+      <div style="margin-top:20px;">
+        <div class="section-header">By Program</div>
+        <div class="score-item"><div class="score-label">OST Elementary Soccer</div><div class="score-bar-wrap"><div class="score-bar-fill" style="width:84.3%"></div></div><div class="score-num">59</div></div>
+        <div class="score-item"><div class="score-label">OST Pre-K Soccer</div><div class="score-bar-wrap"><div class="score-bar-fill light" style="width:11.4%"></div></div><div class="score-num">8</div></div>
+        <div class="score-item"><div class="score-label">TTL</div><div class="score-bar-wrap"><div class="score-bar-fill light" style="width:4.3%"></div></div><div class="score-num">3</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Qualitative Themes -->
+  <div class="card" style="margin-bottom:20px;">
+    <h2>Qualitative Themes <span class="sub">— Synthesized from open-ended responses</span></h2>
+    <div class="theme-grid">
+
+      <div class="theme-item">
+        <div class="theme-title">🎯 SEL Integration is the Program's Core Strength</div>
+        <div class="theme-desc">Coaches and respondents most frequently cite social-emotional learning as the program's defining value. Students developed emotional regulation, conflict resolution, and self-awareness through soccer activities.</div>
+        <span class="theme-badge">Most frequent theme</span>
+      </div>
+
+      <div class="theme-item">
+        <div class="theme-title">🤝 Teamwork & Community Building</div>
+        <div class="theme-desc">Students learning to support one another, celebrate teammates, and build community was cited as a top impact. One coach summarized: "We turned me into we."</div>
+        <span class="theme-badge">Student impact</span>
+      </div>
+
+      <div class="theme-item">
+        <div class="theme-title">📋 Curriculum Quality & Coach Support</div>
+        <div class="theme-desc">Coaches value the structured binder/curriculum that makes coaching accessible, especially for first-timers. UI's supportive staff and clear onboarding help coaches feel confident and effective.</div>
+        <span class="theme-badge">Coach experience</span>
+      </div>
+
+      <div class="theme-item">
+        <div class="theme-title">🏆 Events, Field Trips & Community Experiences</div>
+        <div class="theme-desc">High value placed on Community Play Cup, Chicago Sky arena visits, Chicago Stars games, and corporate partner retreats—particularly for students who wouldn't otherwise have these opportunities.</div>
+        <span class="theme-badge">Student engagement</span>
+      </div>
+
+      <div class="theme-item orange">
+        <div class="theme-title">🚌 Transportation & Game Day Logistics</div>
+        <div class="theme-desc">Multiple coaches note that bus delays cause students to miss game day rotations and playing time, and call for more game days per season.</div>
+        <span class="theme-badge">Improvement opportunity</span>
+      </div>
+
+      <div class="theme-item orange">
+        <div class="theme-title">📊 PM Caseload & Availability</div>
+        <div class="theme-desc">Several coaches note their Program Manager is stretched across too many schools, limiting in-person visibility and responsiveness. Coaches want more PM presence and more frequent site visits.</div>
+        <span class="theme-badge">Improvement opportunity</span>
+      </div>
+
+      <div class="theme-item orange">
+        <div class="theme-title">💰 Assistant Coach Compensation</div>
+        <div class="theme-desc">Pay fairness for assistant coaches appears across multiple responses. Coaches call for a fair hourly wage, noting the gap between responsibility and compensation.</div>
+        <span class="theme-badge">Equity concern</span>
+      </div>
+
+      <div class="theme-item blue">
+        <div class="theme-title">📚 Professional Development Desires</div>
+        <div class="theme-desc">Newer coaches ask for more mentoring, mid-season training, and peer check-ins. Requests include more PLC-style virtual meetings, soccer skill development for non-soccer coaches, and in-person coaching observation.</div>
+        <span class="theme-badge">Coach growth</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Select quotes -->
+  <div class="card" style="margin-bottom:20px;">
+    <h2>Representative Coach Voices</h2>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showQuoteTab('impact')">Student Impact</button>
+      <button class="tab-btn" onclick="showQuoteTab('value')">What Coaches Value</button>
+      <button class="tab-btn" onclick="showQuoteTab('improve')">Improvement Suggestions</button>
+    </div>
+
+    <div id="qtab-impact" class="tab-panel active">
+      <div class="quote-list">
+        <div class="quote-item">"Our SEL check-ins helped students learn about themselves and how to get along with their teammates. Students learned how to identify and control their emotions which is very important at a young age." <div class="attr">— Head Coach, OST Pre-K Soccer</div></div>
+        <div class="quote-item">"I think the biggest impact was on their sportsmanship and coping skills. A lot of my students couldn't handle losing the simplest of games, and now whether they win or lose, most can play with a smile." <div class="attr">— Coach, OST Elementary Soccer</div></div>
+        <div class="quote-item">"Seeing my athletes stop the game when someone fell to make sure they were okay without me having to say anything." <div class="attr">— Coach, OST Elementary Soccer</div></div>
+        <div class="quote-item">"Some parents said it improved their child with autism's social skills." <div class="attr">— Coach, OST Elementary Soccer</div></div>
+        <div class="quote-item">"The combination of SEL curriculum and sports curriculum helps foster the growth mindset which I believe is essential to a child's success in the future." <div class="attr">— Coach, OST Elementary Soccer</div></div>
+      </div>
+    </div>
+
+    <div id="qtab-value" class="tab-panel">
+      <div class="quote-list">
+        <div class="quote-item">"UI is an amazing program. Every single staff member is passionate and cares about the youth of Chicago. It is truly inspiring." <div class="attr">— Coach, OST Elementary Soccer</div></div>
+        <div class="quote-item">"I love the binder UI shares with us to navigate practice day by day." <div class="attr">— Coach, OST Elementary Soccer</div></div>
+        <div class="quote-item">"Urban Initiatives has done a great job year after year both with the communication at school and the families." <div class="attr">— Coach, OST Elementary Soccer</div></div>
+        <div class="quote-item">"The commitment they show for the students even during very difficult times for the organization. And everyone I dealt with or met was positive, open and clearly supportive." <div class="attr">— Coach, OST Elementary Soccer</div></div>
+        <div class="quote-item">"Despite some reorganization this year due to funding, the organization continues to be a reliable partner." <div class="attr">— Coach, OST Elementary Soccer</div></div>
+      </div>
+    </div>
+
+    <div id="qtab-improve" class="tab-panel">
+      <div class="quote-list">
+        <div class="quote-item">"If buses are late to a game day, teams will still want ample time to scrimmage. Also maybe having more game days—this school year we only had one game day during the fall and one during the Spring." <div class="attr">— Head Coach, OST Elementary Soccer</div></div>
+        <div class="quote-item">"Hopefully hire a few more network managers so that the current ones aren't overburdened with too many schools." <div class="attr">— Coach, OST Elementary Soccer</div></div>
+        <div class="quote-item">"I think for new coaches there could be more check-ins in person to smooth the transition into the role if you've never done it." <div class="attr">— Coach, OST Elementary Soccer</div></div>
+        <div class="quote-item">"Pay our assistant coaches a fair hourly wage." <div class="attr">— Coach, OST Elementary Soccer</div></div>
+        <div class="quote-item">"It would be nice to return to the weekly online coaches meetings. I feel those helped quite a bit in the Spring. It was good to discuss challenges the week they occurred." <div class="attr">— Coach, OST Elementary Soccer</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PM Visits -->
+  <div class="card" style="margin-bottom:20px;">
+    <h2>Program Manager Visit Frequency</h2>
+    <canvas id="visitsChart" height="80"></canvas>
+  </div>
+
+</div>
+
+<footer>Urban Initiatives · FY26 Continuum Coach Experience Survey · n=70 · Produced June 2026</footer>
+
+<script>
+// NPS distribution chart
+const npsCtx = document.getElementById('npsChart').getContext('2d');
+new Chart(npsCtx, {
+  type: 'bar',
+  data: {
+    labels: ['4', '7', '8', '9', '10 (Extremely likely)'],
+    datasets: [{
+      label: 'Responses',
+      data: [1, 1, 7, 7, 54],
+      backgroundColor: ['#c62828', '#fbc02d', '#fbc02d', '#66bb6a', '#2e7d32'],
+      borderRadius: 5,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: '#f0f0f0' }, ticks: { stepSize: 10 } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// NPS pre/post grouped bar
+const npsPrePostCtx = document.getElementById('npsPrePostChart').getContext('2d');
+new Chart(npsPrePostCtx, {
+  type: 'bar',
+  data: {
+    labels: ['Promoters (9–10)', 'Passives (7–8)', 'Detractors (1–6)'],
+    datasets: [
+      { label: 'December (Pre)', data: [91.4, 8.6, 0], backgroundColor: '#90A4AE', borderRadius: 5, borderSkipped: false },
+      { label: 'June (Post)', data: [82.9, 14.3, 2.9], backgroundColor: ['#2e7d32','#fbc02d','#c62828'], borderRadius: 5, borderSkipped: false }
+    ]
+  },
+  options: {
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 12 } } },
+    scales: {
+      y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' }, grid: { color: '#f0f0f0' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Radar chart — pre vs post section averages
+const radarCtx = document.getElementById('radarChart').getContext('2d');
+new Chart(radarCtx, {
+  type: 'radar',
+  data: {
+    labels: ['Prepared', 'UI Support', 'Resources', 'Skill Building', 'Coach Behaviors', 'School Env.', 'Retention'],
+    datasets: [
+      {
+        label: 'December (Pre)',
+        data: [6.63, 6.46, 6.54, 6.71, 6.54, 6.77, 6.74],
+        backgroundColor: 'rgba(144,164,174,0.15)',
+        borderColor: '#90A4AE',
+        pointBackgroundColor: '#90A4AE',
+        borderWidth: 2,
+      },
+      {
+        label: 'June (Post)',
+        data: [6.49, 6.63, 6.69, 6.49, 6.46, 6.00, 6.31],
+        backgroundColor: 'rgba(46,125,50,0.12)',
+        borderColor: '#2e7d32',
+        pointBackgroundColor: '#2e7d32',
+        borderWidth: 2,
+      }
+    ]
+  },
+  options: {
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 12 } } },
+    scales: {
+      r: {
+        min: 5.5, max: 7,
+        ticks: { display: false },
+        pointLabels: { font: { size: 11 } }
+      }
+    }
+  }
+});
+
+// Position breakdown
+const bdCtx = document.getElementById('breakdownChart').getContext('2d');
+new Chart(bdCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Head Coach', 'Assistant Coach', 'TTL Coach'],
+    datasets: [{
+      data: [46, 19, 5],
+      backgroundColor: ['#2e7d32', '#66bb6a', '#a5d6a7'],
+      borderWidth: 2,
+      borderColor: '#fff'
+    }]
+  },
+  options: {
+    plugins: {
+      legend: { position: 'right', labels: { font: { size: 11 }, boxWidth: 12 } }
+    },
+    cutout: '60%'
+  }
+});
+
+// PM visits
+const visitsCtx = document.getElementById('visitsChart').getContext('2d');
+new Chart(visitsCtx, {
+  type: 'bar',
+  data: {
+    labels: ['Always', 'Sometimes', 'Not answered'],
+    datasets: [{
+      label: 'Coaches',
+      data: [53, 11, 6],
+      backgroundColor: ['#2e7d32', '#fbc02d', '#bdbdbd'],
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { beginAtZero: true, max: 60, grid: { color: '#f0f0f0' } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// Tab functions
+function showTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => {
+    if (p.id === 'tab-'+id || p.id === 'tab-coach' && id === 'coach'
+        || p.id === 'tab-student' && id === 'student'
+        || p.id === 'tab-pm' && id === 'pm') {
+      // handled below
+    }
+  });
+  ['coach','student','pm'].forEach(t => {
+    const panel = document.getElementById('tab-'+t);
+    if (panel) panel.classList.toggle('active', t === id);
+  });
+  document.querySelectorAll('.tabs .tab-btn').forEach((btn, i) => {
+    const ids = ['coach','student','pm'];
+    if (btn.closest('.card') === document.getElementById('tab-coach')?.closest('.card')) {
+      btn.classList.toggle('active', ids[i] === id);
+    }
+  });
+  // Easier approach: just target the right button group
+  const allBtns = document.querySelectorAll('.tab-btn');
+  allBtns.forEach(btn => {
+    if (btn.getAttribute('onclick') === `showTab('${id}')`) btn.classList.add('active');
+    else if (btn.getAttribute('onclick')?.startsWith('showTab(')) btn.classList.remove('active');
+  });
+}
+
+function showQuoteTab(id) {
+  ['impact','value','improve'].forEach(t => {
+    const panel = document.getElementById('qtab-'+t);
+    if (panel) panel.classList.toggle('active', t === id);
+  });
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    if (btn.getAttribute('onclick') === `showQuoteTab('${id}')`) btn.classList.add('active');
+    else if (btn.getAttribute('onclick')?.startsWith('showQuoteTab(')) btn.classList.remove('active');
+  });
+}
+</script>
+</body>
+</html>
